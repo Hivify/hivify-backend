@@ -14,7 +14,7 @@ public static class AssociationWolverineExtensions
         opts.PersistMessagesWithSqlServer(
             connectionString,
             "association_wolverine",
-            MessageStoreRole.Ancillary)
+            MessageStoreRole.Main)
             .Enroll<AssociationDbContext>();
     }
 }
