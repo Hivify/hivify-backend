@@ -7,9 +7,9 @@ namespace Feeds.Domain.Feeds;
 
 public class Feed : BaseEntity<FeedID>, IAggregateRoot
 {
-    public Title Title { get; private set; }
+    public Title Title { get; private set; } = null!;
 
-    public Description Content { get; private set; }
+    public Description Content { get; private set; } = null!;
 
     public UserID AuthorId { get; private set; }
 

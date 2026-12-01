@@ -9,11 +9,11 @@ public class AssociationInvitation : BaseEntity<InvitationID>, IAggregateRoot
 {
     public AssociationID AssociationID { get; private set; }
     public UserID InvitedByUserID { get; private set; }
-    public AssociationEmail Email { get; private set; }
-    public InvitationTokenHash TokenHash { get; private set; }
+    public ContactEmail Email { get; private set; } = null!;
+    public InvitationTokenHash TokenHash { get; private set; } = null!;
     public InvitationStatus Status { get; private set; }
 
-    public InvitationExpiration Expiration { get; private set; }
+    public InvitationExpiration Expiration { get; private set; } = null!;
 
     public DateTimeOffset? AcceptedAt { get; private set; }
 

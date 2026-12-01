@@ -5,9 +5,9 @@ using SharedKernel.ValueObjects;
 public class Tenant : BaseEntity<TenantID>
 {
     public UserID UserId { get; private set; }
-    public Name FullName { get; private set; }
-    public Email Email { get; private set; }
-    public PhoneNumber PhoneNumber { get; private set; }
+    public Name FullName { get; private set; } = null!;
+    public Email Email { get; private set; } = null!;
+    public PhoneNumber PhoneNumber { get; private set; } = null!;
     public DateTime CreatedAt { get; private set; }
     public DateTime? DeletedAt { get; private set; }
 

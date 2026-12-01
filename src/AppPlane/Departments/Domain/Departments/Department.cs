@@ -7,7 +7,7 @@ namespace Department.Domain.Departments;
 
 public class DepartmentEntity : BaseEntity<DepartmentID>, IAggregateRoot
 {
-    public Name Name { get; private set; }
+    public Name Name { get; private set; } = null!;
 
     private readonly List<Member> _members = [];
 

@@ -65,6 +65,9 @@
     <Project Path="src/ControlPlane/Tiering/Tiering.Domain/Tiering.Domain.csproj" Id="9d1e67e7-dbf1-40fe-abb7-1432085ed21e" />
     <Project Path="src/ControlPlane/Tiering/Tiering.Infrastructure/Tiering.Infrastructure.csproj" Id="e2e4be3a-8018-4cad-95b3-1e9e73b4234b" />
   </Folder>
+  <Folder Name="/src/ControlPlane/Tiering/__Tests__/" Id="edf1f162-6312-372a-cd46-cc921adc3c60">
+    <Project Path="src/ControlPlane/Tiering/Tests/Domain.Tests/Domain.Tests.csproj" />
+  </Folder>
   <Project Path="BuildingBlocks/BuildingBlocks.csproj" Id="13b67b05-8a26-45f2-98f5-2c21f4070ade" />
   <Project Path="Hivify.AI/Hivify.AI.csproj" />
   <Project Path="SharedKernel/SharedKernel.csproj" Id="9432ab2b-f2fd-4ad8-811f-99bbe4cc1c27" />

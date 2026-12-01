@@ -8,8 +8,8 @@ namespace Complaints.Domain
     {
         public UserID UserId { get; private set; }
         public DepartmentID DepartmentId { get; private set; }
-        public Title Title { get; private set; }
-        public Description Description { get; private set; }
+        public Title Title { get; private set; } = null!;
+        public Description Description { get; private set; } = null!;
         public string? ImageUrl { get; private set; }
         public ComplaintStatus Status { get; private set; }
         public DateTimeOffset CreatedDate { get; private set; }
