@@ -15,7 +15,7 @@ using Hivify.Api.Context;
 using Hivify.Api.Integrations;
 using Hivify.Api.MultiTenancy;
 using Hivify.Api.Security;
-using Hivify.Api.Security.TenantAuth;
+using Hivify.Api.Security.Tenant.TenantAuthorization;
 using Houses.Application;
 using Houses.Infrastructure;
 using Identity.Application;
@@ -40,6 +40,15 @@ var builder = WebApplication.CreateBuilder(args);
 #region API
 
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        context.ProblemDetails.Extensions["traceId"] =
+            context.HttpContext.TraceIdentifier;
+    };
+});
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
 
@@ -203,6 +212,8 @@ using (var scope = app.Services.CreateScope())
 }
 
 #region HTTP Pipeline
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
