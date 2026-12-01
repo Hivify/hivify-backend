@@ -1,5 +1,5 @@
-﻿using BuildingBlocks.ApplicationPorts.CQRSMessaging;
-using BuildingBlocks.ApplicationPorts.Security.Tenant;
+﻿using BuildingBlocks.ApplicationPorts.Context.Tenant;
+using BuildingBlocks.ApplicationPorts.CQRSMessaging;
 using Feeds.Application.Contracts;
 using Feeds.Domain.Feeds;
 using SharedKernel.ValueObjects;
@@ -32,12 +32,12 @@ public sealed class CreateFeedCommandHandler
                 "Authentication is required.");
         }
 
-        var associationId = _currentTenantUser.AssociationId;
+        var associationId = _currentTenantUser.TenantId;
 
         if (associationId is null || associationId == Guid.Empty)
         {
             throw new UnauthorizedAccessException(
-                "A valid association is required.");
+                "A valid tenant is required.");
         }
 
         var userId = _currentTenantUser.UserId;

@@ -1,8 +1,8 @@
 ﻿
 using Association.Application.Contracts;
 using Association.Application.DTOs;
+using BuildingBlocks.ApplicationPorts.Context.Tenant;
 using BuildingBlocks.ApplicationPorts.CQRSMessaging;
-using BuildingBlocks.ApplicationPorts.Security.Tenant;
 using SharedKernel.ValueObjects;
 
 namespace Association.Application.Queries.GetAssociationDetailsById;
@@ -16,7 +16,7 @@ public sealed class GetCurrentAssociationDetailsQueryHandler(
         GetCurrentAssociationDetailsQuery query,
         CancellationToken ct)
     {
-        var associationId = currentTenantUser.AssociationId;
+        var associationId = currentTenantUser.TenantId;
 
         if (associationId is null)
             return null;

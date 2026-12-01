@@ -1,0 +1,84 @@
+using BuildingBlocks.ApplicationPorts.Context.Tenant;
+using Finbuckle.MultiTenant.Abstractions;
+using Hivify.Api.MultiTenancy;
+using System.Security.Claims;
+
+namespace Hivify.Api.Context.Tenant;
+
+public sealed class CurrentTenantUser(
+    IMultiTenantContextAccessor<ExtendedTenantInfo> accessor,
+    IHttpContextAccessor httpContextAccessor)
+    : ICurrentTenantUser
+{
+    private ClaimsPrincipal? User =>
+        httpContextAccessor.HttpContext?.User;
+
+    public Guid UserId
+    {
+        get
+        {
+            var value = User?.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? User?.FindFirstValue("sub");
+
+            if (!Guid.TryParse(value, out var userId) || userId == Guid.Empty)
+                throw new UnauthorizedAccessException(
+                    "The current user does not have a valid user ID.");
+
+            return userId;
+        }
+    }
+
+    public bool IsAuthenticated =>
+        User?.Identity?.IsAuthenticated == true;
+
+    public string EmailAddress =>
+        User?.FindFirstValue(ClaimTypes.Email) ?? string.Empty;
+
+    public Guid? TenantId
+    {
+        get
+        {
+            var tenantInfo = accessor.MultiTenantContext?.TenantInfo;
+
+            if (tenantInfo is null ||
+                !Guid.TryParse(tenantInfo.Id, out var tenantId) ||
+                tenantId == Guid.Empty)
+            {
+                return null;
+            }
+
+            return tenantId;
+        }
+    }
+
+    public string? TenantRole
+    {
+        get
+        {
+            if (TenantId is not Guid tenantId || User is null)
+            {
+                return null;
+            }
+
+            foreach (var claim in User.FindAll(TenantUserClaimTypes.TenantMembership))
+            {
+                var parts = claim.Value.Split('|');
+
+                if (parts.Length == 2 &&
+                    Guid.TryParse(parts[0], out var claimTenantId) &&
+                    claimTenantId == tenantId)
+                {
+                    return parts[1];
+                }
+            }
+
+            return null;
+        }
+    }
+
+    public bool IsTenantAdmin =>
+        string.Equals(
+            TenantRole,
+            "AssociationAdmin",
+            StringComparison.OrdinalIgnoreCase);
+}

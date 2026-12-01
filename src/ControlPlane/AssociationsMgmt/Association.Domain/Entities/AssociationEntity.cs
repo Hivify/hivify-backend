@@ -16,7 +16,7 @@ public class AssociationEntity : BaseEntity<AssociationID>, IAggregateRoot
     public DateTimeOffset CreatedDate { get; private set; }
     public DateTimeOffset? DeletedAt { get; private set; }
 
-    private readonly List<Membership> _members = new();
+    private readonly List<Membership> _members = [];
 
     public IReadOnlyCollection<Membership> Members => _members;
 
@@ -28,8 +28,8 @@ public class AssociationEntity : BaseEntity<AssociationID>, IAggregateRoot
         AssociationID id,
         AssociationIdentifier identifier,
         AssociationName name,
-        ContactEmail contactEmail,
-        TierID tierId)
+        AssociationEmail contactEmail,
+        AssociationTierID tierId)
         : base(id)
     {
         Name = name;
@@ -53,8 +53,8 @@ public class AssociationEntity : BaseEntity<AssociationID>, IAggregateRoot
     public static AssociationEntity Create(
         AssociationName name,
         UserID ownerId,
-        ContactEmail contactEmail,
-        TierID tierId)
+        AssociationEmail contactEmail,
+        AssociationTierID tierId)
     {
         var association = new AssociationEntity(
             new AssociationID(Guid.NewGuid()),
@@ -87,7 +87,7 @@ public class AssociationEntity : BaseEntity<AssociationID>, IAggregateRoot
 
 
 
-    public void AddMember(UserID userId, AssociationRoles role, ContactEmail memberEmail)
+    public void AddMember(UserID userId, AssociationRoles role, AssociationEmail memberEmail)
     {
         if (_members.Any(m => m.UserID == userId))
         {
@@ -96,5 +96,13 @@ public class AssociationEntity : BaseEntity<AssociationID>, IAggregateRoot
         }
 
         _members.Add(Membership.Create(userId, role, memberEmail));
+    }
+
+    public void RemoveMember(UserID userId)
+    {
+        var member = _members.FirstOrDefault(m => m.UserID == userId)
+            ?? throw new KeyNotFoundException("Member not found in this association.");
+
+        _members.Remove(member);
     }
 }

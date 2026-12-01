@@ -1,5 +1,5 @@
-﻿using BuildingBlocks.ApplicationPorts.CQRSMessaging;
-using BuildingBlocks.ApplicationPorts.Security.Tenant;
+﻿using BuildingBlocks.ApplicationPorts.Context.Tenant;
+using BuildingBlocks.ApplicationPorts.CQRSMessaging;
 using Feeds.Application.Contracts;
 using Feeds.Application.DTOs;
 using Feeds.Domain.ValueObjects;
@@ -27,7 +27,7 @@ public sealed class GetSingleFeedQueryHandler
     {
         ArgumentNullException.ThrowIfNull(query);
 
-        var associationId = _currentTenantUser.AssociationId;
+        var associationId = _currentTenantUser.TenantId;
 
         if (associationId is null || associationId == Guid.Empty)
         {
