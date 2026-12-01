@@ -1,6 +1,7 @@
-﻿using BuildingBlocks.ApplicationPorts.EmailSender;
+﻿using BuildingBlocks.ApplicationPorts.Messaging;
 using Identity.Application.Contracts;
 using Identity.Application.DTOs;
+using Identity.Application.QueueMessages;
 using Identity.Domain;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
@@ -13,12 +14,12 @@ public sealed class IdentityService(
     UserManager<DotNETApplicationUser> userManager,
     SignInManager<DotNETApplicationUser> signInManager,
     IConfiguration configuration,
-    IEmailSender emailSender) : IUserIdentityService
+    IOutbox outbox) : IUserIdentityService
 {
     private readonly UserManager<DotNETApplicationUser> _userManager = userManager;
     private readonly SignInManager<DotNETApplicationUser> _signInManager = signInManager;
     private readonly IConfiguration _configuration = configuration;
-    private readonly IEmailSender _emailSender = emailSender;
+    private readonly IOutbox _outbox = outbox;
 
     public async Task<RegisterUserResult> RegisterAsync(
         string email,
@@ -60,13 +61,12 @@ public sealed class IdentityService(
             $"{confirmationBaseUrl}?userId={user.Id}" +
             $"&token={Uri.EscapeDataString(encodedToken)}";
 
-        var confirmationMessage = new SentEmailMessage(
-            user.Email!,
-            "Confirm your email",
-            $"<p>Please confirm your email by clicking <a href=\"{confirmationLink}\">here</a>.</p>"
-        );
+        await _outbox.PublishAsync(
+            new SendIdentityConfirmationEmail(
+                user.Email!,
+                confirmationLink));
 
-        await _emailSender.SendAsync(confirmationMessage, cancellationToken);
+        await _outbox.SaveChangesAndFlushMessagesAsync(cancellationToken);
 
         return new RegisterUserResult(
             user.Id,

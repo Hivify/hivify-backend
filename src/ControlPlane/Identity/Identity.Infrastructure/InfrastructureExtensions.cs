@@ -2,9 +2,12 @@
 using Identity.Domain;
 using Identity.Infrastructure.DotNETIdentity;
 using Identity.Infrastructure.Persistence;
+using BuildingBlocks.ApplicationPorts.Messaging;
+using BuildingBlocks.Infrastructure.Messaging.Wolverine;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Wolverine.EntityFrameworkCore;
 
 namespace Identity.Infrastructure
 {
@@ -16,10 +19,13 @@ namespace Identity.Infrastructure
             public IServiceCollection AddUserIdentityInfrastructure(string connectionString)
             {
 
-                services.AddDbContextFactory<IdentityDbContext>(options =>
+                services.AddDbContextWithWolverineIntegration<IdentityDbContext>(options =>
                 {
                     options.UseSqlServer(connectionString);
                 });
+
+                services.AddScoped<IOutbox, WolverineDbContextOutbox<IdentityDbContext>>();
+
                 services.AddIdentityCore<DotNETApplicationUser>(options =>
                 {
                     options.User.RequireUniqueEmail = true;

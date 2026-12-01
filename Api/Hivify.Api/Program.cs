@@ -1,6 +1,8 @@
 using Association.Application;
 using Association.Infrastructure;
+using Association.Infrastructure.Messaging;
 using BuildingBlocks.Infrastructure;
+using BuildingBlocks.Infrastructure.Messaging.Wolverine;
 using Complaints.Application;
 using Complaints.Infrastructure;
 using Department.Application;
@@ -9,16 +11,17 @@ using DocumentsMgmt.Application;
 using Feeds.Application;
 using Feeds.Infrastructure;
 using Finbuckle.MultiTenant.AspNetCore.Extensions;
+using Hivify.Api.Context;
 using Hivify.Api.Integrations;
 using Hivify.Api.MultiTenancy;
 using Hivify.Api.Security;
 using Hivify.Api.Security.Tenant.TenantAuthorization;
-using Hivify.Api.Exceptions;
 using Houses.Application;
 using Houses.Infrastructure;
 using Identity.Application;
 using Identity.Infrastructure;
 using Identity.Infrastructure.DotNETIdentity;
+using Identity.Infrastructure.Messaging;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -119,14 +122,15 @@ builder.Services.AddAuthorizationBuilder()
 // Add buildingBlocks 
 builder.Services.AddBuildingBlocks(builder.Configuration, builder.Environment.IsDevelopment());
 
+
 // Multi-Tenancy Integration 
 builder.Services.AddHivifyMultiTenancy();
-
 // Services Integrations
 builder.Services.AddServicesIntegrations();
-
 // Security Services
-builder.Services.AddServicesSecurity();
+builder.Services.AddSecurityExtensions();
+// Context Services
+builder.Services.AddContextExtensions();
 
 
 
@@ -164,9 +168,12 @@ builder.Services.AddOnboardingInfrastructure(connectionString);
 builder.Services.AddTierInfrastructure(connectionString);
 builder.Services.AddTieringServices();
 
-
-
-
+// Wolverine Integration
+builder.Host.AddWolverineMessaging(opts =>
+{
+    opts.AddAssociationPersistence(connectionString);
+    opts.AddIdentityPersistence(connectionString);
+});
 #endregion
 
 
@@ -188,6 +195,8 @@ builder.Services.AddCors(options =>
            .AllowCredentials();
     });
 });
+
+
 
 #endregion
 var app = builder.Build();

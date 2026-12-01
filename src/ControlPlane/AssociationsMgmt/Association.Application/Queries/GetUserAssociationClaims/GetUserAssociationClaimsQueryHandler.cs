@@ -1,6 +1,6 @@
 ﻿using Association.Application.Contracts;
+using BuildingBlocks.ApplicationPorts.Context.Tenant;
 using BuildingBlocks.ApplicationPorts.CQRSMessaging;
-using BuildingBlocks.ApplicationPorts.Security.Tenant;
 using SharedKernel.ValueObjects;
 using System.Security.Claims;
 
@@ -29,7 +29,7 @@ public sealed class GetUserAssociationClaimsQueryHandler(IAssociationRepository 
             var value = $"{association.Id.Value:D}|{membership.Role}";
 
             claims.Add(
-                new Claim(TenantUserClaimTypes.AssociationMembership, value)
+                new Claim(TenantUserClaimTypes.TenantMembership, value)
                 );
         }
 

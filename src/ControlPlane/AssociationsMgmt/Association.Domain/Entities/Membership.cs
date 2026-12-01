@@ -15,7 +15,7 @@ public class Membership : BaseEntity<MembershipID>
     private Membership(
         MembershipID id,
         UserID userId,
-        ContactEmail memberEmail,
+        AssociationEmail memberEmail,
         AssociationRoles role)
         : base(id)
     {
@@ -27,7 +27,7 @@ public class Membership : BaseEntity<MembershipID>
     public static Membership Create(
         UserID userId,
         AssociationRoles role,
-        ContactEmail memberEmail)
+        AssociationEmail memberEmail)
     {
         return new Membership(
             new MembershipID(Guid.NewGuid()),
