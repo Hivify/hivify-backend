@@ -9,8 +9,8 @@ public class Member : BaseEntity<MemberID>
     public DepartmentID DepartmentId { get; private set; }
     public UserID UserId { get; private set; }
 
-    public Name FullName { get; private set; }
-    public Email Email { get; private set; }
+    public Name FullName { get; private set; } = null!;
+    public Email Email { get; private set; } = null!;
 
     public MemberRole Role { get; private set; }
 

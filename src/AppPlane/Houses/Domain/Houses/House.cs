@@ -8,9 +8,9 @@ namespace Houses.Domain.Houses;
 public class House : BaseEntity<HouseID>, IAggregateRoot
 {
 
-    public Address Address { get; private set; }
-    public HouseNumber HouseNumber { get; private set; }
-    public PostalCode PostalCode { get; private set; }
+    public Address Address { get; private set; } = null!;
+    public HouseNumber HouseNumber { get; private set; } = null!;
+    public PostalCode PostalCode { get; private set; } = null!;
 
     public DateTime CreatedAt { get; private set; }
     public DateTime? DeletedAt { get; private set; }

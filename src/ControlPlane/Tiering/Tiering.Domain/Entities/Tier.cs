@@ -7,11 +7,11 @@ namespace Tiering.Domain.Entities;
 
 public sealed class Tier : BaseEntity<TierID>, IAggregateRoot
 {
-    public Name TierName { get; private set; }
+    public Name TierName { get; private set; } = null!;
 
-    public IntNumber MaxMembers { get; private set; }
+    public IntNumber MaxMembers { get; private set; } = null!;
 
-    public IntNumber MaxAdministrators { get; private set; }
+    public IntNumber MaxAdministrators { get; private set; } = null!;
 
     public TierStatus Status { get; private set; }
 
