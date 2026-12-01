@@ -16,7 +16,7 @@ public class AssociationEntity : BaseEntity<AssociationID>, IAggregateRoot
     public DateTimeOffset CreatedDate { get; private set; }
     public DateTimeOffset? DeletedAt { get; private set; }
 
-    private readonly List<Membership> _members = new();
+    private readonly List<Membership> _members = [];
 
     public IReadOnlyCollection<Membership> Members => _members;
 
