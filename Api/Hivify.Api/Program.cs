@@ -21,6 +21,7 @@ using Houses.Infrastructure;
 using Identity.Application;
 using Identity.Infrastructure;
 using Identity.Infrastructure.DotNETIdentity;
+using Identity.Infrastructure.Messaging;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -162,6 +163,7 @@ builder.Services.AddTieringServices();
 builder.Host.AddWolverineMessaging(opts =>
 {
     opts.AddAssociationPersistence(connectionString);
+    opts.AddIdentityPersistence(connectionString);
 });
 #endregion
 
