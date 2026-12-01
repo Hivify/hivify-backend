@@ -9,9 +9,9 @@ namespace Association.Domain.Entities;
 public class AssociationEntity : BaseEntity<AssociationID>, IAggregateRoot
 {
     public AssociationName Name { get; private set; } = null!;
-    public TierID TierId { get; private set; }
+    public AssociationTierID TierId { get; private set; }
     public AssociationIdentifier Identifier { get; private set; } = null!;
-    public ContactEmail ContactEmail { get; private set; } = null!;
+    public AssociationEmail ContactEmail { get; private set; } = null!;
     public AssociationStatus Status { get; private set; }
     public DateTimeOffset CreatedDate { get; private set; }
     public DateTimeOffset? DeletedAt { get; private set; }
