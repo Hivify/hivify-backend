@@ -1,3 +1,4 @@
+
 using Association.Application;
 using Association.Infrastructure;
 using Association.Infrastructure.Messaging;
@@ -33,14 +34,45 @@ using Tiering.Application;
 using Tiering.Infrastructure;
 using Tiering.Infrastructure.Persistence.Seeders;
 
+// ============================================================
+// 1. Environment Configuration
+// ============================================================
 
+// Determine which environment Hivify is running in.
+var environmentName =
+    Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+    ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
+    ?? Environments.Production;
 
+// Load the development environment file locally.
+// Staging configuration is injected by Docker Compose.
+if (environmentName.Equals(
+        Environments.Development,
+        StringComparison.OrdinalIgnoreCase))
+{
+    var envFilePath = Path.Combine(
+        Directory.GetCurrentDirectory(),
+        "..", "..", ".env.development");
 
+    if (!File.Exists(envFilePath))
+    {
+        throw new FileNotFoundException(
+            $"Development environment file not found: {envFilePath}");
+    }
+
+    DotNetEnv.Env.Load(envFilePath);
+}
+
+// Create the ASP.NET Core application builder.
+// Configuration now includes the loaded environment variables.
 var builder = WebApplication.CreateBuilder(args);
 
-#region API
+// ============================================================
+// 2. API Configuration
+// ============================================================
 
 builder.Services.AddControllers();
+
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
@@ -49,30 +81,23 @@ builder.Services.AddProblemDetails(options =>
             context.HttpContext.TraceIdentifier;
     };
 });
+
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
 
-
-
-
-
-#endregion
-
-
-#region Database
+// ============================================================
+// 3. Database Configuration
+// ============================================================
 
 var connectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
         "Connection string 'DefaultConnection' not found.");
 
-
-#endregion
-
-
-#region Authentication & Authorization
-
+// ============================================================
+// 4. Authentication & Authorization
+// ============================================================
 
 builder.Services.AddAuthentication(options =>
 {
@@ -81,69 +106,55 @@ builder.Services.AddAuthentication(options =>
 })
 .AddIdentityCookies();
 
-
-
-
-
-// Configure the Identity application cookie
-
 builder.Services
     .AddOptions<CookieAuthenticationOptions>(
         IdentityConstants.ApplicationScheme)
     .Configure(options =>
     {
-        // No Cookie.Domain: the cookie is scoped to the current host.
         options.Cookie.Path = "/";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     });
 
-
-
-
-
-// Register the custom authorization handler for the AssociationRoleRequirement
-builder.Services.AddScoped<IAuthorizationHandler, TenantRoleAuthorizationHandler>();
+builder.Services.AddScoped<
+    IAuthorizationHandler,
+    TenantRoleAuthorizationHandler>();
 
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("AssociationAdmin", policy =>
     {
         policy.RequireAuthenticatedUser();
-        policy.AddRequirements(new TenantRoleRequirement("AssociationAdmin"));
+        policy.AddRequirements(
+            new TenantRoleRequirement("AssociationAdmin"));
     });
-#endregion
 
+// ============================================================
+// 5. Building Blocks & Application Services
+// ============================================================
 
+builder.Services.AddBuildingBlocks(
+    builder.Configuration,
+    builder.Environment.IsDevelopment());
 
-
-#region Building Blocks and Application Services
-
-
-// Add buildingBlocks 
-builder.Services.AddBuildingBlocks(builder.Configuration, builder.Environment.IsDevelopment());
-
-
-// Multi-Tenancy Integration 
+// Multi-tenancy
 builder.Services.AddHivifyMultiTenancy();
-// Services Integrations
+
+// Cross-module integrations
 builder.Services.AddServicesIntegrations();
-// Security Services
+
+// Security and user context
 builder.Services.AddSecurityExtensions();
-// Context Services
 builder.Services.AddContextExtensions();
 
-
-
-// User Management
+// Identity
 builder.Services.AddUserMgmtServices();
 builder.Services.AddUserIdentityInfrastructure(connectionString);
-
 
 // Documents
 builder.Services.AddDocumentServices();
 
-//Complaints
+// Complaints
 builder.Services.AddComplaintsApplication();
 builder.Services.AddComplaintsInfrastructure(connectionString);
 
@@ -151,12 +162,14 @@ builder.Services.AddComplaintsInfrastructure(connectionString);
 builder.Services.AddHouseServices();
 builder.Services.AddHousesInfrastructure(connectionString);
 
-// Feed
+// Feeds
 builder.Services.AddFeedServices();
 builder.Services.AddFeedInfrastructure(connectionString);
+
 // Department
 builder.Services.AddDepartmentServices();
 builder.Services.AddDepartmentInfrastructure(connectionString);
+
 // Association
 builder.Services.AddAssociationServices();
 builder.Services.AddAssociationInfrastructure(connectionString);
@@ -165,54 +178,66 @@ builder.Services.AddAssociationInfrastructure(connectionString);
 builder.Services.AddOnBoardingServices();
 builder.Services.AddOnboardingInfrastructure(connectionString);
 
-// Tiering 
+// Tiering
 builder.Services.AddTierInfrastructure(connectionString);
 builder.Services.AddTieringServices();
 
-// Wolverine Integration
+// ============================================================
+// 6. Wolverine Messaging
+// ============================================================
+
 builder.Host.AddWolverineMessaging(opts =>
 {
     opts.AddAssociationPersistence(connectionString);
     opts.AddIdentityPersistence(connectionString);
 });
-#endregion
 
+// ============================================================
+// 7. AI Services
+// ============================================================
 
-#region AI Services
+builder.Services.AddHivifyAIServices(builder.Configuration);
 
-builder.Services.AddHivifyAIServices();
-
-#endregion
-
-#region Cors
+// ============================================================
+// 8. CORS
+// ============================================================
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.SetIsOriginAllowed(origin => new Uri(origin).Host.EndsWith(".localhost"))
-           .AllowAnyMethod()
-           .AllowAnyHeader()
-           .AllowCredentials();
+        policy.SetIsOriginAllowed(origin =>
+                Uri.TryCreate(origin, UriKind.Absolute, out var uri)
+                && uri.Host.EndsWith(
+                    ".localhost",
+                    StringComparison.OrdinalIgnoreCase))
+            .AllowAnyMethod()
+            .AllowAnyHeader()
+            .AllowCredentials();
     });
 });
 
+// ============================================================
+// 9. Build Application
+// ============================================================
 
-
-#endregion
 var app = builder.Build();
 
-app.UseCors("AllowFrontend");
-
+// ============================================================
+// 10. Database Seeding
+// ============================================================
 
 using (var scope = app.Services.CreateScope())
 {
     await IdentitySeeder.SeedAsync(scope.ServiceProvider);
     await TierSeeder.SeedAsync(scope.ServiceProvider);
-
 }
 
-#region HTTP Pipeline
+// ============================================================
+// 11. HTTP Pipeline
+// ============================================================
+
+app.UseCors("AllowFrontend");
 
 app.UseExceptionHandler();
 
@@ -222,20 +247,14 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-// add the MultiTenant middleware
+
 app.UseMultiTenant();
 
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
-
 app.UseAuthorization();
 
 app.MapControllers();
-
-
-
-#endregion
-
 
 app.Run();

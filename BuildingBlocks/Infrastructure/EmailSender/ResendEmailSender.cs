@@ -1,20 +1,23 @@
 ﻿using BuildingBlocks.ApplicationPorts.EmailSender;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Resend;
 
 namespace BuildingBlocks.Infrastructure.EmailSender;
 
 public sealed class ResendEmailSender(
     IResend resend,
-    IConfiguration configuration) : IEmailSender
+    IOptions<ResendOptions> options) : IEmailSender
 {
     public async Task SendAsync(
         SentEmailMessage message,
         CancellationToken cancellationToken = default)
     {
-        var from = configuration["Resend:FromEmail"]
-            ?? throw new InvalidOperationException(
+        var from = options.Value.FromEmail;
+        if (string.IsNullOrEmpty(from))
+        {
+            throw new InvalidOperationException(
                 "Resend:FromEmail is not configured.");
+        }
 
         var email = new Resend.EmailMessage
         {

@@ -1,11 +1,12 @@
 ﻿using BuildingBlocks.ApplicationPorts.Messaging;
+using BuildingBlocks.Infrastructure.Configuration;
 using Identity.Application.Contracts;
 using Identity.Application.DTOs;
 using Identity.Application.QueueMessages;
 using Identity.Domain;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using System.Text;
 
 namespace Identity.Application.Services;
@@ -13,12 +14,12 @@ namespace Identity.Application.Services;
 public sealed class IdentityService(
     UserManager<DotNETApplicationUser> userManager,
     SignInManager<DotNETApplicationUser> signInManager,
-    IConfiguration configuration,
+    IOptions<FrontendOptions> frontendOptions,
     IOutbox outbox) : IUserIdentityService
 {
     private readonly UserManager<DotNETApplicationUser> _userManager = userManager;
     private readonly SignInManager<DotNETApplicationUser> _signInManager = signInManager;
-    private readonly IConfiguration _configuration = configuration;
+    private readonly IOptions<FrontendOptions> _frontendOptions = frontendOptions;
     private readonly IOutbox _outbox = outbox;
 
     public async Task<RegisterUserResult> RegisterAsync(
@@ -52,10 +53,12 @@ public sealed class IdentityService(
 
         var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
-        var confirmationBaseUrl =
-            _configuration["Frontend:EmailConfirmationUrl"]
-            ?? throw new InvalidOperationException(
+        var confirmationBaseUrl = _frontendOptions.Value.EmailConfirmationUrl;
+        if (string.IsNullOrEmpty(confirmationBaseUrl))
+        {
+            throw new InvalidOperationException(
                 "Frontend:EmailConfirmationUrl is not configured.");
+        }
 
         var confirmationLink =
             $"{confirmationBaseUrl}?userId={user.Id}" +
