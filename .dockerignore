@@ -1,0 +1,73 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Visual Studio
+.vs/
+.vscode/
+*.sln.docstates
+*.user
+*.userprefs
+*.suo
+
+# Build outputs
+bin/
+obj/
+out/
+publish/
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+
+# IDE and editor files
+*.csproj.user
+*.sln.user
+.editorconfig
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# NuGet
+packages/
+.nuget/
+
+# Local development
+.env.development
+.env.staging
+.env.*.local
+appsettings.*.json
+
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# Docker files (don't copy these into the image)
+Dockerfile
+docker-compose.yml
+docker-compose.*.yml
+.dockerignore
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.circleci/
+
+# Documentation
+README.md
+*.md
+docs/
+
+# Task files
+Taskfile.yml
+
+# Other
+node_modules/
+dist/
+coverage/
