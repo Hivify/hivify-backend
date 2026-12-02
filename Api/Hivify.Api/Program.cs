@@ -52,7 +52,7 @@ if (environmentName.Equals(
 {
     var envFilePath = Path.Combine(
         Directory.GetCurrentDirectory(),
-        ".env.development");
+        "..", "..", ".env.development");
 
     if (!File.Exists(envFilePath))
     {
