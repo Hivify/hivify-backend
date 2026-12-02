@@ -6,9 +6,9 @@ namespace Hivify.Api.Controllers.AppPlane.Houses.Requests
      string HouseNumber,
      string PostalCode);
 
-    public sealed class validator : AbstractValidator<CreateHouseRequest>
+    public sealed class Housevalidator : AbstractValidator<CreateHouseRequest>
     {
-        public validator()
+        public Housevalidator()
         {
             RuleFor(x => x.Address)
                 .NotEmpty()
