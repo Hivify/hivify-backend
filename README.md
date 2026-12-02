@@ -76,44 +76,56 @@ dotnet restore Hivify.slnx
 dotnet build Hivify.slnx -c Debug
 ```
 
-The default connection string targets SQL Server LocalDB and creates a database named `Hivify`. Update `Hivify.Api/appsettings.Development.json` or use configuration overrides for another SQL Server instance.
+### Configuration
 
-Before starting the API, configure the required Resend API key. For local development, the API still registers the Resend client even though it uses the development email sender:
+Hivify uses environment variables for configuration. No `appsettings.json` files are used.
 
-```powershell
-$env:Resend__ApiKey = "<resend-api-key>"
-```
-
-Cloudinary credentials are required when file storage is used:
+**Local development:** Copy the `.env.development` template to your profile or set environment variables manually:
 
 ```powershell
-$env:Cloudinary__CloudName = "<cloud-name>"
-$env:Cloudinary__ApiKey = "<api-key>"
-$env:Cloudinary__ApiSecret = "<api-secret>"
+# Example: Set environment variables for a single session
+$env:ConnectionStrings__DefaultConnection = "Server=(localdb)\mssqllocaldb;Database=Hivify;Trusted_Connection=True;MultipleActiveResultSets=true"
+$env:Frontend__EmailConfirmationUrl = "http://localhost:3000/confirm-email"
+$env:Ai__OllamaEndpoint = "http://localhost:11434"
+$env:Ai__OllamaModel = "phi4-mini"
+
+# Cloudinary (optional - only needed if using file storage)
+# $env:Cloudinary__CloudName = "<cloud-name>"
+# $env:Cloudinary__ApiKey = "<api-key>"
+# $env:Cloudinary__ApiSecret = "<api-secret>"
+
+# Then run the API:
+dotnet run --project Api/Hivify.Api/Hivify.Api.csproj
 ```
 
-Do not commit credentials to `appsettings*.json`.
+**Resend email:** In development, the API uses `DevelopmentEmailSender` which logs emails to the console. No Resend API key is required.
 
-## Configuration
+For staging and production, provide:
+- `Resend__ApiKey` - Resend API token
+- `Resend__FromEmail` - Sender email address
 
-The API reads the following settings:
+### Required Configuration
 
-| Setting | Purpose |
-| --- | --- |
-| `ConnectionStrings:DefaultConnection` | SQL Server connection used by the bounded-context DbContexts |
-| `Resend:ApiKey` | Resend API token used by the production email sender and required during startup |
-| `Resend:FromEmail` | Sender address for email messages |
-| `Cloudinary:CloudName`, `ApiKey`, `ApiSecret` | Cloudinary file storage credentials |
-| `Frontend:EmailConfirmationUrl` | URL included in email-confirmation links |
+| Environment Variable | Purpose | Development Default | Staging/Prod |
+| --- | --- | --- | --- |
+| `ConnectionStrings__DefaultConnection` | SQL Server connection | LocalDB | Required |
+| `Frontend__EmailConfirmationUrl` | Email confirmation link URL | http://localhost:3000/confirm-email | Required |  
+| `Cloudinary__CloudName` | Cloudinary cloud name | Empty (optional) | Required if using file storage |
+| `Cloudinary__ApiKey` | Cloudinary API key | Empty (optional) | Required if using file storage |
+| `Cloudinary__ApiSecret` | Cloudinary API secret | Empty (optional) | Required if using file storage |
+| `Resend__ApiKey` | Resend API token | Not required (dev uses logger) | Required |
+| `Resend__FromEmail` | Email sender address | Not required (dev uses logger) | Required |
+| `Ai__OllamaEndpoint` | Ollama service endpoint | http://localhost:11434 | Required |
+| `Ai__OllamaModel` | Ollama model name | phi4-mini | Optional |
 
-Use the ASP.NET Core environment variable format, for example `ConnectionStrings__DefaultConnection` and `Frontend__EmailConfirmationUrl`.
+**Never commit secrets or credentials to version control.** The `.env.development` and `.env.staging` files are in `.gitignore`.
 
 ## Running the API
 
 Start the API project with:
 
 ```powershell
-dotnet run --project Hivify.Api/Hivify.Api.csproj
+dotnet run --project Api/Hivify.Api/Hivify.Api.csproj
 ```
 
 The development launch profile provides the HTTP URL. HTTPS is enabled by the API pipeline. Swagger UI and OpenAPI are mapped only when `ASPNETCORE_ENVIRONMENT=Development`.

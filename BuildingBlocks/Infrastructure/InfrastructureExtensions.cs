@@ -3,6 +3,7 @@ using BuildingBlocks.ApplicationPorts.CQRSMessaging;
 using BuildingBlocks.ApplicationPorts.EmailSender;
 using BuildingBlocks.ApplicationPorts.Storage;
 using BuildingBlocks.Infrastructure.CQRSMessaging;
+using BuildingBlocks.Infrastructure.Configuration;
 using BuildingBlocks.Infrastructure.EmailSender;
 using BuildingBlocks.Infrastructure.Storage.CloudinaryStorage;
 using Microsoft.Extensions.Configuration;
@@ -21,7 +22,6 @@ public static class InfrastructureExtensions
 
 
 
-
             // CQRS
             services.AddScoped<ICommandSender, CommandSender>();
             services.AddScoped<IQuerySender, QuerySender>();
@@ -31,24 +31,31 @@ public static class InfrastructureExtensions
 
             services.AddScoped<IFileStorage, CloudinaryFileStorage>();
 
-            // Email
-            services.AddResend(options =>
+            // Frontend configuration
+            services.Configure<FrontendOptions>(configuration.GetSection("Frontend"));
+
+            // Email - conditional Resend registration only for non-development environments
+            if (!isDevelopment)
             {
-                options.ApiToken = configuration["Resend:ApiKey"]
-                    ?? throw new InvalidOperationException(
-                        "Resend:ApiKey is not configured.");
-            });
+                var resendApiKey = configuration["Resend:ApiKey"];
+                if (string.IsNullOrEmpty(resendApiKey))
+                {
+                    throw new InvalidOperationException(
+                        "Resend:ApiKey is required for production environments.");
+                }
 
+                services.AddResend(options =>
+                {
+                    options.ApiToken = resendApiKey;
+                });
 
-            // Email sender implementation based on the environment
-
-            if (isDevelopment)
-            {
-                services.AddScoped<IEmailSender, DevelopmentEmailSender>();
+                services.Configure<ResendOptions>(configuration.GetSection("Resend"));
+                services.AddScoped<IEmailSender, ResendEmailSender>();
             }
             else
             {
-                services.AddScoped<IEmailSender, ResendEmailSender>();
+                // Development: use logging-only email sender, no Resend client needed
+                services.AddScoped<IEmailSender, DevelopmentEmailSender>();
             }
 
 

@@ -180,7 +180,7 @@ builder.Host.AddWolverineMessaging(opts =>
 
 #region AI Services
 
-builder.Services.AddHivifyAIServices();
+builder.Services.AddHivifyAIServices(builder.Configuration);
 
 #endregion
 
