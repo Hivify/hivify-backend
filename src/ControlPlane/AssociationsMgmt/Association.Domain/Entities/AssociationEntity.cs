@@ -101,7 +101,13 @@ public class AssociationEntity : BaseEntity<AssociationID>, IAggregateRoot
     public void RemoveMember(UserID userId)
     {
         var member = _members.FirstOrDefault(m => m.UserID == userId)
-            ?? throw new KeyNotFoundException("Member not found in this association.");
+            ?? throw new KeyNotFoundException("Member not found.");
+
+        if (member.Role == AssociationRoles.AssociationAdmin)
+        {
+            throw new InvalidOperationException(
+                "An administrator cannot be removed.");
+        }
 
         _members.Remove(member);
     }
