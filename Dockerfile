@@ -55,24 +55,19 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
 # Create non-root user
-RUN useradd -m -u 1000 appuser
+RUN useradd -m appuser
 
-# Copy published application from build stage
+# Copy published application
 COPY --from=build --chown=appuser:appuser /app/publish .
 
-# Expose HTTP port (ASP.NET Core default is 8080 in containers)
+# Expose HTTP port
 EXPOSE 8080
 
-# Set environment to Production by default
-# Docker Compose can override this or pass it via environment variables
+# Default environment
 ENV ASPNETCORE_ENVIRONMENT=Production
 
-# Switch to non-root user
+# Run as non-root user
 USER appuser
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
-	CMD dotnet --version || exit 1
-
-# Run the application
+# Start Hivify API
 ENTRYPOINT ["dotnet", "Hivify.Api.dll"]
