@@ -1,4 +1,4 @@
-version: '3.8'
+
 
 services:
   # SQL Server container
@@ -16,7 +16,7 @@ services:
       # Named volume for persistent database storage
       - sqlserver_data:/var/opt/mssql
     healthcheck:
-      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${MSSQL_SA_PASSWORD}", "-Q", "SELECT 1"]
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${MSSQL_SA_PASSWORD}","-C", "-Q", "SELECT 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -60,15 +60,15 @@ services:
       Ai__OllamaEndpoint: ${Ai__OllamaEndpoint}
       Ai__OllamaModel: ${Ai__OllamaModel}
 
-      # Logging (optional)
+      # Logging
       Logging__LogLevel__Default: ${Logging__LogLevel__Default:-Information}
-      Logging__LogLevel__Microsoft.AspNetCore: ${Logging__LogLevel__Microsoft.AspNetCore:-Warning}
+      Logging__LogLevel__Microsoft_AspNetCore: ${Logging__LogLevel__Microsoft_AspNetCore:-Warning}
 
     ports:
       - "${API_PORT:-8080}:8080"
 
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/health", "||", "exit", "1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
       interval: 30s
       timeout: 3s
       retries: 3

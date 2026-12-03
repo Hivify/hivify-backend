@@ -59,6 +59,9 @@ if (environmentName.Equals(
         throw new FileNotFoundException(
             $"Development environment file not found: {envFilePath}");
     }
+    Console.WriteLine($"Current directory: {Directory.GetCurrentDirectory()}");
+    Console.WriteLine($"Environment file: {envFilePath}");
+    Console.WriteLine($"File exists: {File.Exists(envFilePath)}");
 
     DotNetEnv.Env.Load(envFilePath);
 }

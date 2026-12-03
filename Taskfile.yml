@@ -119,14 +119,34 @@ tasks:
   # All migrations
   # ============================================================
 
+  # All migrations
   migrate-all:
-    desc: Apply migrations for all bounded contexts
-    deps:
-      - migrate-house
-      - migrate-association
-      - migrate-identity
-      - migrate-department
-      - migrate-feed
-      - migrate-complaint
-      - migrate-onboarding
-      - migrate-tiering
+    desc: Apply migrations for all bounded contexts sequentially
+    cmds:
+      - task migrate-house
+      - task migrate-association
+      - task migrate-identity
+      - task migrate-department
+      - task migrate-feed
+      - task migrate-complaint
+      - task migrate-onboarding
+      - task migrate-tiering
+
+
+  # ============================================================
+  # Environment-specific migrations
+  # ============================================================
+
+  migrate-local:
+    desc: Apply all migrations to local Windows LocalDB
+    dotenv: ['.env.development']
+    cmds:
+      - task migrate-all
+
+  migrate-remote:
+    desc: Apply all migrations to remote Ubuntu SQL Server
+    dotenv: ['.env.development']
+    env:
+      ConnectionStrings__DefaultConnection: '{{.REMOTE_DB_CONNECTION}}'
+    cmds:
+      - task migrate-all
