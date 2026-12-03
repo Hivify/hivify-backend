@@ -28,6 +28,11 @@ namespace Association.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("ContactEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(320)")
+                        .HasColumnName("ContactEmail");
+
                     b.Property<DateTimeOffset>("CreatedDate")
                         .HasColumnType("datetimeoffset");
 
@@ -37,6 +42,11 @@ namespace Association.Infrastructure.Migrations
                     b.Property<Guid>("Identifier")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("Identifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("Name");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -133,7 +143,7 @@ namespace Association.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("wolverine_incoming_envelopes", "association_wolverine", t =>
+                    b.ToTable("wolverine_incoming_envelopes", "identity_wolverine", t =>
                         {
                             t.ExcludeFromMigrations();
                         });
@@ -175,7 +185,7 @@ namespace Association.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("wolverine_outgoing_envelopes", "association_wolverine", t =>
+                    b.ToTable("wolverine_outgoing_envelopes", "identity_wolverine", t =>
                         {
                             t.ExcludeFromMigrations();
                         });
@@ -183,47 +193,6 @@ namespace Association.Infrastructure.Migrations
 
             modelBuilder.Entity("Association.Domain.Entities.AssociationEntity", b =>
                 {
-                    b.OwnsOne("Association.Domain.ValueObjects.ContactEmail", "ContactEmail", b1 =>
-                        {
-                            b1.Property<Guid>("AssociationEntityId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<string>("Value")
-                                .IsRequired()
-                                .HasMaxLength(320)
-                                .HasColumnType("nvarchar(320)")
-                                .HasColumnName("ContactEmail");
-
-                            b1.HasKey("AssociationEntityId");
-
-                            b1.ToTable("Associations");
-
-                            b1.WithOwner()
-                                .HasForeignKey("AssociationEntityId");
-                        });
-
-                    b.OwnsOne("Association.Domain.ValueObjects.AssociationName", "Name", b1 =>
-                        {
-                            b1.Property<Guid>("AssociationEntityId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<string>("Value")
-                                .IsRequired()
-                                .HasMaxLength(100)
-                                .HasColumnType("nvarchar(100)")
-                                .HasColumnName("Name");
-
-                            b1.HasKey("AssociationEntityId");
-
-                            b1.HasIndex("Value")
-                                .IsUnique();
-
-                            b1.ToTable("Associations");
-
-                            b1.WithOwner()
-                                .HasForeignKey("AssociationEntityId");
-                        });
-
                     b.OwnsMany("Membership", "Members", b1 =>
                         {
                             b1.Property<Guid>("Id")
@@ -251,7 +220,7 @@ namespace Association.Infrastructure.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("AssociationID");
 
-                            b1.OwnsOne("Association.Domain.ValueObjects.ContactEmail", "MemberEmail", b2 =>
+                            b1.OwnsOne("Association.Domain.ValueObjects.AssociationEmail", "MemberEmail", b2 =>
                                 {
                                     b2.Property<Guid>("MembershipId")
                                         .HasColumnType("uniqueidentifier");
@@ -274,13 +243,7 @@ namespace Association.Infrastructure.Migrations
                                 .IsRequired();
                         });
 
-                    b.Navigation("ContactEmail")
-                        .IsRequired();
-
                     b.Navigation("Members");
-
-                    b.Navigation("Name")
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("Association.Domain.Entities.AssociationInvitation", b =>
