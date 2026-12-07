@@ -44,20 +44,21 @@ public class FeedTests
     public void AssociationID_WithEmptyGuid_ShouldThrowArgumentException()
     {
         // Arrange
-        var associationId = new AssociationID(Guid.Empty);
         var authorId = new UserID(Guid.NewGuid());
         var title = new Title("Test title");
         var content = new Description("Test content");
 
-        // Act
-        var action = () => Feed.CreateFeed(
-            associationId,
-            authorId,
-            title,
-            content);
+        // Act & Assert
+        Assert.Throws<ArgumentException>(() =>
+        {
+            var associationId = new AssociationID(Guid.Empty);
 
-        // Assert
-        Assert.Throws<ArgumentException>(action);
+            Feed.CreateFeed(
+                associationId,
+                authorId,
+                title,
+                content);
+        });
     }
 
     [Fact]
