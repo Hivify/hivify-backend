@@ -34,37 +34,8 @@ using Tiering.Application;
 using Tiering.Infrastructure;
 using Tiering.Infrastructure.Persistence.Seeders;
 
-// ============================================================
-// 1. Environment Configuration
-// ============================================================
 
-// Determine which environment Hivify is running in.
-var environmentName =
-    Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
-    ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
-    ?? Environments.Production;
 
-// Load the development environment file locally.
-// Staging configuration is injected by Docker Compose.
-if (environmentName.Equals(
-        Environments.Development,
-        StringComparison.OrdinalIgnoreCase))
-{
-    var envFilePath = Path.Combine(
-        Directory.GetCurrentDirectory(),
-        "..", "..", ".env.development");
-
-    if (!File.Exists(envFilePath))
-    {
-        throw new FileNotFoundException(
-            $"Development environment file not found: {envFilePath}");
-    }
-    Console.WriteLine($"Current directory: {Directory.GetCurrentDirectory()}");
-    Console.WriteLine($"Environment file: {envFilePath}");
-    Console.WriteLine($"File exists: {File.Exists(envFilePath)}");
-
-    DotNetEnv.Env.Load(envFilePath);
-}
 
 // Create the ASP.NET Core application builder.
 // Configuration now includes the loaded environment variables.
@@ -93,8 +64,7 @@ builder.Services.AddSwaggerGen();
 // 3. Database Configuration
 // ============================================================
 
-var connectionString =
-    builder.Configuration.GetConnectionString("DefaultConnection")
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
         "Connection string 'DefaultConnection' not found.");
 
