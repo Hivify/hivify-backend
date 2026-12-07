@@ -1,7 +1,6 @@
 ﻿using Feeds.Domain.Feeds;
 using SharedKernel.Exceptions;
 using SharedKernel.ValueObjects;
-using Xunit;
 
 namespace Domain.Tests;
 
@@ -42,7 +41,7 @@ public class FeedTests
     }
 
     [Fact]
-    public void CreateFeed_WithEmptyAssociationId_ShouldThrowDomainException()
+    public void AssociationID_WithEmptyGuid_ShouldThrowArgumentException()
     {
         // Arrange
         var associationId = new AssociationID(Guid.Empty);
@@ -58,7 +57,7 @@ public class FeedTests
             content);
 
         // Assert
-        Assert.Throws<DomainException>(action);
+        Assert.Throws<ArgumentException>(action);
     }
 
     [Fact]
