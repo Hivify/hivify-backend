@@ -2,8 +2,8 @@
 using BuildingBlocks.ApplicationPorts.CQRSMessaging;
 using BuildingBlocks.ApplicationPorts.EmailSender;
 using BuildingBlocks.ApplicationPorts.Storage;
-using BuildingBlocks.Infrastructure.CQRSMessaging;
 using BuildingBlocks.Infrastructure.Configuration;
+using BuildingBlocks.Infrastructure.CQRSMessaging;
 using BuildingBlocks.Infrastructure.EmailSender;
 using BuildingBlocks.Infrastructure.Storage.CloudinaryStorage;
 using Microsoft.Extensions.Configuration;
@@ -40,8 +40,7 @@ public static class InfrastructureExtensions
                 var resendApiKey = configuration["Resend:ApiKey"];
                 if (string.IsNullOrEmpty(resendApiKey))
                 {
-                    throw new InvalidOperationException(
-                        "Resend:ApiKey is required for production environments.");
+                    throw new InvalidOperationException("Resend:ApiKey is required for production environments.");
                 }
 
                 services.AddResend(options =>

@@ -4,7 +4,7 @@
     <Project Path="Api/Hivify.Api/Hivify.Api.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
-    <File Path=".env.development" />
+    <File Path=".env.example" />
     <File Path="Dockerfile" />
     <File Path="Taskfile.yml" />
   </Folder>
