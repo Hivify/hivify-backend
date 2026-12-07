@@ -41,7 +41,7 @@ public class FeedTests
     }
 
     [Fact]
-    public void CreateFeed_WithEmptyAssociationId_ShouldThrowArgumentException()
+    public void AssociationID_WithEmptyGuid_ShouldThrowArgumentException()
     {
         // Arrange
         var associationId = new AssociationID(Guid.Empty);
