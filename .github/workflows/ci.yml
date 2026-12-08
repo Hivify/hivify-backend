@@ -1,4 +1,3 @@
-
 name: Hivify CI
 
 on:
@@ -27,6 +26,9 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Verify code formatting
+        run: dotnet format Hivify.slnx --verify-no-changes --no-restore
+
       - name: Restore dependencies
         run: dotnet restore Hivify.slnx
 
@@ -35,3 +37,6 @@ jobs:
 
       - name: Run tests
         run: dotnet test Hivify.slnx --configuration Release --no-build
+
+      - name: Build Docker image
+        run: docker build -t hivify-api:test .
